@@ -400,17 +400,7 @@ private fun Round(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 10.dp)
-            .background(
-                if (round % 2 != 0) {
-                    if (isSystemInDarkTheme()) {
-                        Color.DarkGray
-                    } else {
-                        Color.LightGray
-                    }
-                } else {
-                    MaterialTheme.colorScheme.background
-                }
-            )
+
     ) {
         if (showRoundNumber) {
             Text(text = (round + 1).toString())

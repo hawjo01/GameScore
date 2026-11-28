@@ -1,6 +1,7 @@
 package net.hawkins.gamescore.service
 
 import androidx.compose.ui.graphics.Color
+import net.hawkins.gamescore.TestData
 import net.hawkins.gamescore.data.model.Game
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -125,5 +126,43 @@ class GamePlayServiceTest {
         val positiveScore = gamePlayService.buildScore(5)
         assertEquals(5, positiveScore.value)
         assertEquals(Color.Red, positiveScore.color)
+    }
+
+    @Test
+    fun determineWinner_NegativeGoal_HighScore() {
+        val game = Game(
+            name = "Negative Goal High",
+            objective = Game.Objective(
+                type = Game.Objective.Type.HIGH_SCORE,
+                goal = -50
+            ),
+            constraints = Game.Constraints(equalHandSizes = false)
+        )
+        val gamePlayService = GamePlayService(game)
+        val player1 = TestData.createPlayer("Sheldon", listOf(-60))
+        val player2 = TestData.createPlayer("Penny", listOf(-40))
+        val players = listOf(player1, player2)
+
+        val winner = gamePlayService.determineWinner(players)
+        assertEquals(player2.name, winner)
+    }
+
+    @Test
+    fun determineWinner_NegativeGoal_LowScore() {
+        val game = Game(
+            name = "Negative Goal Low",
+            objective = Game.Objective(
+                type = Game.Objective.Type.LOW_SCORE,
+                goal = -50
+            ),
+            constraints = Game.Constraints(equalHandSizes = false)
+        )
+        val gamePlayService = GamePlayService(game)
+        val player1 = TestData.createPlayer("Sheldon", listOf(-60))
+        val player2 = TestData.createPlayer("Penny", listOf(-40))
+        val players = listOf(player1, player2)
+
+        val winner = gamePlayService.determineWinner(players)
+        assertEquals(player1.name, winner)
     }
 }

@@ -51,6 +51,7 @@ import net.hawkins.gamescore.data.model.Game
 import net.hawkins.gamescore.ui.component.BackNavigationIcon
 import net.hawkins.gamescore.ui.component.Dropdown
 import net.hawkins.gamescore.ui.theme.Typography
+import net.hawkins.gamescore.utils.isValidIntegerInput
 import net.hawkins.gamescore.utils.trimToNull
 
 @Composable
@@ -255,6 +256,7 @@ private fun ConstraintCard(
         NullableIntOutlinedTextFieldRow(
             label = stringResource(R.string.multiple_of),
             number = uiState.gameConstraintScoreModulus,
+            allowNegative = false,
             onValueChange = { newValue ->
                 onEvent(
                     GameSetupUiEvent.SetConstraintScoreModulus(
@@ -367,6 +369,7 @@ private fun ObjectiveCard(
         NullableIntOutlinedTextFieldRow(
             label = stringResource(R.string.rounds),
             number = uiState.gameObjectiveRounds,
+            allowNegative = false,
             onValueChange = { rounds: Int? -> onEvent(GameSetupUiEvent.SetObjectiveRounds(rounds)) },
             modifier = modifier
         )
@@ -461,6 +464,7 @@ private fun NullableIntOutlinedTextField(
     label: String,
     number: Int?,
     onValueChange: (Int?) -> Unit,
+    allowNegative: Boolean = true,
     modifier: Modifier
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -470,8 +474,8 @@ private fun NullableIntOutlinedTextField(
     OutlinedTextField(
         value = value,
         onValueChange = { newValue ->
-            // Only update the state if the new value consists only of digits
-            if (newValue.all { it.isDigit() }) {
+            // Only update the state if the new value is a valid integer input
+            if (newValue.isValidIntegerInput(allowNegative = allowNegative)) {
                 onValueChange(newValue.toIntOrNull())
             }
         },
@@ -479,7 +483,7 @@ private fun NullableIntOutlinedTextField(
         singleLine = true,
         shape = shapes.small,
         keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Number,
+            keyboardType = if (allowNegative) KeyboardType.NumberSigned else KeyboardType.Number,
             imeAction = ImeAction.Done
         ),
         keyboardActions = KeyboardActions(
@@ -495,6 +499,7 @@ private fun NullableIntOutlinedTextFieldRow(
     label: String,
     number: Int?,
     onValueChange: (Int?) -> Unit,
+    allowNegative: Boolean = true,
     modifier: Modifier
 ) {
     GameSectionRow(
@@ -505,6 +510,7 @@ private fun NullableIntOutlinedTextFieldRow(
             label = label,
             number = number,
             onValueChange = onValueChange,
+            allowNegative = allowNegative,
             modifier = modifier
         )
     }

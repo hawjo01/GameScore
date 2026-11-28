@@ -86,6 +86,15 @@ class GameSetupViewModelTest {
     }
 
     @Test
+    fun setNegativeObjectiveGoal() {
+        val uiState = viewModel.uiState
+        assertNull(uiState.value.gameObjectiveGoal)
+
+        viewModel.onEvent(GameSetupUiEvent.SetObjectiveGoal(-2500))
+        assertEquals(-2500, uiState.value.gameObjectiveGoal)
+    }
+
+    @Test
     fun setObjectiveRounds() {
         val uiState = viewModel.uiState
         assertNull(uiState.value.gameObjectiveRounds)

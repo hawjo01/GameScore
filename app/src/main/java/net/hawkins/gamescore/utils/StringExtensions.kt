@@ -17,3 +17,13 @@ fun String.trimToNull(): String? {
     val trimmed = this.trim()
     return trimmed.ifEmpty { null }
 }
+
+fun String.isValidIntegerInput(allowNegative: Boolean = true): Boolean {
+    if (this.isEmpty()) return true
+    if (allowNegative) {
+        return this == "-" ||
+               (this.startsWith('-') && this.drop(1).all { it.isDigit() }) ||
+               this.all { it.isDigit() }
+    }
+    return this.all { it.isDigit() }
+}
