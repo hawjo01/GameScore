@@ -308,6 +308,7 @@ private fun Game(
     }
 }
 
+@Suppress("DEPRECATION")
 @Composable
 private fun ScoreInputField(
     onAddScore: (Int) -> Unit,
@@ -316,6 +317,7 @@ private fun ScoreInputField(
 ) {
     val newScoreState = rememberTextFieldState()
     val (warnInvalidScore, setWarnInvalidScore) = remember { mutableStateOf(false) }
+    val interactionSource = remember { MutableInteractionSource() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val hideKeyboard = { keyboardController?.hide() }
 
@@ -331,7 +333,7 @@ private fun ScoreInputField(
                 if (asCharSequence().contains('.')) {
                     // Replace all instances of "." with "-".  Some software keyboards
                     // don't have a dedicated "-" button and the "-" is achieved by entering
-                    // double "." Since this app uses Integers for scores, just convert the "." to a "-"
+                    // double "-" Since this app uses Integers for scores, just convert the "." to a "-"
                     replace(0, length, asCharSequence().toString().replace('.', '-'))
                 }
             },
@@ -352,13 +354,13 @@ private fun ScoreInputField(
                     enabled = true,
                     singleLine = true,
                     visualTransformation = VisualTransformation.None,
-                    interactionSource = remember { MutableInteractionSource() },
+                    interactionSource = interactionSource,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                     container = {
                         OutlinedTextFieldDefaults.Container(
                             enabled = true,
                             isError = warnInvalidScore,
-                            interactionSource = remember { MutableInteractionSource() },
+                            interactionSource = interactionSource,
                         )
                     }
                 )

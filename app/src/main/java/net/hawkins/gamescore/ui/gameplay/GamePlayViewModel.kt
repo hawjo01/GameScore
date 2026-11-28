@@ -170,8 +170,8 @@ class GamePlayViewModel @Inject constructor(
         val updatedPlayers = mutableListOf<Player>()
         for (player in players) {
             val updatedScores = mutableListOf<Score>()
-            for (score in player.scores) {
-                val updatedScore = _gamePlayService.buildScore(score.value)
+            for ((value) in player.scores) {
+                val updatedScore = _gamePlayService.buildScore(value)
                 updatedScores.add(updatedScore)
             }
             val updatedPlayer = player.copy(scores = updatedScores)
