@@ -17,17 +17,23 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.shapes
 import androidx.compose.material3.OutlinedIconButton
@@ -93,7 +99,7 @@ fun GamePlaySetupScreen(
 }
 
 @Composable
-private fun GamePlaySetupScreenContent(
+fun GamePlaySetupScreenContent(
     uiState: GamePlaySetupUiState,
     onEvent: (GamePlaySetupUiEvent) -> Unit,
     onStartGame: (Game, List<String>) -> Unit,
@@ -140,10 +146,12 @@ private fun GamePlaySetupScreenContent(
                 horizontalArrangement = Arrangement.Center,
                 modifier = modifier
                     .fillMaxWidth()
-                    .padding(top = 10.dp)
+                    .padding(vertical = 10.dp)
             ) {
                 HorizontalDivider(
-                    modifier = modifier.padding(all = 20.dp), color = Color.Gray, thickness = 5.dp
+                    modifier = modifier.padding(horizontal = 20.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    thickness = 1.dp
                 )
             }
             if (selectedSetupType == GameSetupType.FAVORITES) {
@@ -209,19 +217,27 @@ private fun GameCard(
                     )
                 }
                 Column {
-                    FlowRow {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = modifier.padding(top = 4.dp, end = 10.dp)
+                    ) {
                         playerNames.forEachIndexed { index, name ->
                             var showConfirmRemovePlayer by remember { mutableStateOf(false) }
 
-                            Text(
-                                text = name + if (index + 1 < playerNames.size) ", " else "",
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = modifier
-                                    .padding(top = 10.dp)
-                                    .clickable(
-                                        onClick = {
-                                            showConfirmRemovePlayer = true
-                                        })
+                            InputChip(
+                                selected = true,
+                                onClick = {
+                                    showConfirmRemovePlayer = true
+                                },
+                                label = { Text(text = name) },
+                                trailingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Filled.Close,
+                                        contentDescription = stringResource(R.string.close),
+                                        modifier = Modifier.size(InputChipDefaults.IconSize)
+                                    )
+                                }
                             )
 
                             if (showConfirmRemovePlayer) {
@@ -242,24 +258,27 @@ private fun GameCard(
                 horizontalArrangement = Arrangement.Center,
                 modifier = modifier
                     .fillMaxWidth()
-                    .padding(top = 10.dp)
+                    .padding(vertical = 10.dp)
             ) {
-                IconButton(
+                val canStartGame = selectedGame.name.isNotEmpty() && playerNames.isNotEmpty()
+                Button(
                     onClick = {
                         onStartGame(selectedGame, playerNames)
                     },
-                    enabled = selectedGame.name.isNotEmpty() && playerNames.isNotEmpty()
+                    enabled = canStartGame,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = GoGreen
+                    ),
+                    modifier = modifier
                 ) {
                     Icon(
                         imageVector = Icons.Filled.PlayArrow,
-                        contentDescription = stringResource(R.string.start_game),
-                        tint = if (selectedGame.name.isNotEmpty() && playerNames.isNotEmpty()) {
-                            GoGreen
-                        } else {
-                            Color.Transparent
-                        },
-                        modifier = modifier.size(60.dp)
-
+                        contentDescription = null,
+                        modifier = Modifier.padding(end = 6.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.start_game),
+                        style = MaterialTheme.typography.titleMedium
                     )
                 }
             }
@@ -342,44 +361,145 @@ private fun PlayerSelection(
     modifier: Modifier
 ) {
     var newPlayerName by remember { mutableStateOf("") }
+    var saveAsFavorite by remember { mutableStateOf(false) }
 
     val keyboardController = LocalSoftwareKeyboardController.current
     val hideKeyboard = { keyboardController?.hide() }
 
-    Row(
-        horizontalArrangement = Arrangement.Center,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = 10.dp)
-    ) {
-        Text(text = stringResource(R.string.players))
+    val onAddPlayer = {
+        val trimmed = newPlayerName.trim()
+        if (trimmed.isNotBlank()) {
+            hideKeyboard.invoke()
+            onEvent(GamePlaySetupUiEvent.AddPlayer(trimmed))
+            if (saveAsFavorite) {
+                onEvent(GamePlaySetupUiEvent.AddFavoritePlayer(trimmed))
+            }
+            newPlayerName = ""
+            saveAsFavorite = false
+        }
     }
-    Row {
-        LazyColumn {
-            items(favoritePlayers.sorted(), key = { it }) { name ->
-                var showDeleteSavedPlayer by remember { mutableStateOf(false) }
-                Row(
-                    modifier = modifier.padding(horizontal = 10.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OutlinedIconButton(
-                        onClick = {
-                            onEvent(GamePlaySetupUiEvent.AddPlayer(name))
-                        }) {
+
+    Column(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        // "Add Player" Input Box at the top so it stays visible above the soft keyboard
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 5.dp)
+        ) {
+            OutlinedTextField(
+                value = newPlayerName,
+                onValueChange = { newPlayerName = it },
+                label = { Text(text = stringResource(R.string.player_name)) },
+                singleLine = true,
+                shape = shapes.small,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Ascii,
+                    capitalization = KeyboardCapitalization.Words,
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        onAddPlayer()
+                    }
+                ),
+                trailingIcon = {
+                    IconButton(
+                        onClick = { onAddPlayer() },
+                        enabled = newPlayerName.isNotBlank()
+                    ) {
                         Icon(
                             imageVector = Icons.Filled.Add,
                             contentDescription = stringResource(R.string.add)
                         )
                     }
-                    Text(
-                        text = name,
-                        modifier = modifier
-                            .padding(start = 10.dp)
-                            .combinedClickable(onLongClick = {
-                                showDeleteSavedPlayer = true
-                            }, onClick = {})
-                    )
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .padding(top = 2.dp)
+                    .clickable { saveAsFavorite = !saveAsFavorite }
+            ) {
+                Checkbox(
+                    checked = saveAsFavorite,
+                    onCheckedChange = { saveAsFavorite = it }
+                )
+                Text(
+                    text = stringResource(R.string.save_favorite_player_checkbox),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+
+        if (favoritePlayers.isNotEmpty()) {
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                color = MaterialTheme.colorScheme.outlineVariant,
+                thickness = 1.dp
+            )
+            Row(
+                horizontalArrangement = Arrangement.Center,
+                modifier = modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.players),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+        }
+
+        // Saved Favorite Players List
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            items(favoritePlayers.sorted(), key = { it }) { name ->
+                var showDeleteSavedPlayer by remember { mutableStateOf(false) }
+                Row(
+                    modifier = modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        OutlinedIconButton(
+                            onClick = {
+                                onEvent(GamePlaySetupUiEvent.AddPlayer(name))
+                            }) {
+                            Icon(
+                                imageVector = Icons.Filled.Add,
+                                contentDescription = stringResource(R.string.add)
+                            )
+                        }
+                        Text(
+                            text = name,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = modifier
+                                .padding(start = 10.dp)
+                                .clickable {
+                                    onEvent(GamePlaySetupUiEvent.AddPlayer(name))
+                                }
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            showDeleteSavedPlayer = true
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Delete,
+                            contentDescription = stringResource(R.string.delete),
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
 
                     if (showDeleteSavedPlayer) {
                         ConfirmDeleteSavedPlayer(
@@ -392,57 +512,6 @@ private fun PlayerSelection(
                             modifier = modifier
                         )
                     }
-                }
-            }
-            item {
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = modifier.padding(10.dp)
-                ) {
-                    OutlinedTextField(
-                        value = newPlayerName,
-                        onValueChange = { newPlayerName = it },
-                        label = { Text(text = stringResource(R.string.player_name)) },
-                        singleLine = true,
-                        shape = shapes.small,
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Ascii,
-                            capitalization = KeyboardCapitalization.Words,
-                            imeAction = ImeAction.Done
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onDone = {
-                                hideKeyboard.invoke()
-                            }),
-                        trailingIcon = {
-                            Row {
-                                IconButton(
-                                    onClick = {
-                                        hideKeyboard.invoke()
-                                        onEvent(GamePlaySetupUiEvent.AddPlayer(newPlayerName.trim()))
-                                        newPlayerName = ""
-                                    }, enabled = newPlayerName.isNotBlank()
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Add,
-                                        contentDescription = stringResource(R.string.add)
-                                    )
-                                }
-                                IconButton(
-                                    onClick = {
-                                        hideKeyboard.invoke()
-                                        onEvent(GamePlaySetupUiEvent.AddFavoritePlayer(newPlayerName.trim()))
-                                        newPlayerName = ""
-                                    }, enabled = newPlayerName.isNotBlank()
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Save,
-                                        contentDescription = stringResource(R.string.save)
-                                    )
-                                }
-                            }
-                        })
                 }
             }
         }
