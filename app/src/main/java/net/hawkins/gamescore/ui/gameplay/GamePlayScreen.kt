@@ -90,9 +90,22 @@ fun GamePlayScreen(
     val (showSaveFavoriteGame, setShowSaveFavoriteGame) = remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-
         viewModel.onEvent(GamePlayUiEvent.RefreshState)
+    }
 
+    if (showSaveFavoriteGame) {
+        SaveFavoriteGame(
+            uiState.game,
+            uiState.players,
+            onDismissRequest = { setShowSaveFavoriteGame(false) },
+            onConfirmation = { name ->
+                viewModel.onEvent(GamePlayUiEvent.SaveFavoriteGame(name))
+                setShowSaveFavoriteGame(false)
+            }
+        )
+    }
+
+    LaunchedEffect(uiState) {
         viewModel.updateTopAppBar(
             newTitle = uiState.game.name,
             newActions = {
@@ -116,21 +129,6 @@ fun GamePlayScreen(
                 )
             }
         )
-    }
-
-    if (showSaveFavoriteGame) {
-        SaveFavoriteGame(
-            uiState.game,
-            uiState.players,
-            onDismissRequest = { setShowSaveFavoriteGame(false) },
-            onConfirmation = { name ->
-                viewModel.onEvent(GamePlayUiEvent.SaveFavoriteGame(name))
-                setShowSaveFavoriteGame(false)
-            }
-        )
-    }
-
-    LaunchedEffect(uiState) {
         viewModel.saveGameProgress()
     }
 
@@ -525,8 +523,14 @@ private fun ChangeScore(
             OutlinedTextField(
                 value = newScore,
                 onValueChange = { newValue ->
-                    setNewScore(newValue)
-                    setWarnInvalidScore(!isValidScore(newValue.text))
+                    val normalizedText = newValue.text.replace('.', '-')
+                    val normalizedValue = if (normalizedText == newValue.text) {
+                        newValue
+                    } else {
+                        newValue.copy(text = normalizedText)
+                    }
+                    setNewScore(normalizedValue)
+                    setWarnInvalidScore(!isValidScore(normalizedValue.text))
                 },
                 label = {
                     Text(

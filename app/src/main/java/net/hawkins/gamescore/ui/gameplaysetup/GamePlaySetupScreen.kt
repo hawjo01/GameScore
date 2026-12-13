@@ -151,7 +151,6 @@ private fun GamePlaySetupScreenContent(
                     favoriteGames = uiState.favoriteGames,
                     onEvent = onEvent,
                     onFavoriteSelected = { favoriteGame ->
-                        // TODO: Fix this once the entire game is stored in the favorite
                         onEvent(GamePlaySetupUiEvent.SetGame(favoriteGame.game))
                         onEvent(GamePlaySetupUiEvent.SetPlayers(favoriteGame.players))
                     })

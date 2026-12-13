@@ -63,7 +63,7 @@ fun GameSetupScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(uiState.isValidName) {
         viewModel.updateTopAppBar(
             newNavigationIcon = {
                 BackNavigationIcon(onBack = onCancel)
@@ -470,13 +470,23 @@ private fun NullableIntOutlinedTextField(
     val keyboardController = LocalSoftwareKeyboardController.current
     val hideKeyboard = { keyboardController?.hide() }
 
-    val value = number?.toString() ?: ""
+    var text by remember { mutableStateOf(number?.toString() ?: "") }
+    LaunchedEffect(number) {
+        if (text.toIntOrNull() != number) {
+            text = number?.toString() ?: ""
+        }
+    }
+
     OutlinedTextField(
-        value = value,
+        value = text,
         onValueChange = { newValue ->
-            // Only update the state if the new value is a valid integer input
-            if (newValue.isValidIntegerInput(allowNegative = allowNegative)) {
-                onValueChange(newValue.toIntOrNull())
+            val normalized = if (allowNegative) newValue.replace('.', '-') else newValue
+            // Only update the state if the new value is a valid integer input without Int overflow
+            if (normalized.isValidIntegerInput(allowNegative = allowNegative) &&
+                (normalized.isEmpty() || normalized == "-" || normalized.toIntOrNull() != null)
+            ) {
+                text = normalized
+                onValueChange(normalized.toIntOrNull())
             }
         },
         label = { Text(text = label) },
