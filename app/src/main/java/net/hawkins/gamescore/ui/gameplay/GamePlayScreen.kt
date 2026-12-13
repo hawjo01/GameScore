@@ -3,7 +3,6 @@ package net.hawkins.gamescore.ui.gameplay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,7 +61,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -308,7 +306,6 @@ private fun Game(
     }
 }
 
-@Suppress("DEPRECATION")
 @Composable
 private fun ScoreInputField(
     onAddScore: (Int) -> Unit,
@@ -326,6 +323,13 @@ private fun ScoreInputField(
         contentAlignment = Alignment.Center
     ) {
         val textStyle = MaterialTheme.typography.displayMedium
+        val outputTransform = OutputTransformation {
+            while (length < 4) {
+                insert(0, " ")
+            }
+            placeCursorAtEnd()
+        }
+
         BasicTextField(
             state = newScoreState,
             lineLimits = TextFieldLineLimits.SingleLine,
@@ -337,34 +341,26 @@ private fun ScoreInputField(
                     replace(0, length, asCharSequence().toString().replace('.', '-'))
                 }
             },
-            outputTransformation = OutputTransformation {
-                while (length < 4) {
-                    insert(0, " ")
-                }
-                placeCursorAtEnd()
-            },
+            outputTransformation = outputTransform,
             modifier = modifier
                 .height(IntrinsicSize.Min)
                 .width(IntrinsicSize.Min),
             textStyle = textStyle.copy(color = if (newScoreState.isNegativeNumber()) Color.Red else MaterialTheme.colorScheme.onSurface),
-            decorator = { innerTextField ->
-                OutlinedTextFieldDefaults.DecorationBox(
-                    value = newScoreState.text.toString(),
-                    innerTextField = innerTextField,
-                    enabled = true,
-                    singleLine = true,
-                    visualTransformation = VisualTransformation.None,
-                    interactionSource = interactionSource,
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                    container = {
-                        OutlinedTextFieldDefaults.Container(
-                            enabled = true,
-                            isError = warnInvalidScore,
-                            interactionSource = interactionSource,
-                        )
-                    }
-                )
-            },
+            decorator = OutlinedTextFieldDefaults.decorator(
+                state = newScoreState,
+                outputTransformation = outputTransform,
+                enabled = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
+                interactionSource = interactionSource,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                container = {
+                    OutlinedTextFieldDefaults.Container(
+                        enabled = true,
+                        isError = warnInvalidScore,
+                        interactionSource = interactionSource,
+                    )
+                }
+            ),
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Done
