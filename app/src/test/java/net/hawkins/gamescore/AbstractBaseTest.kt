@@ -13,7 +13,7 @@ abstract class AbstractBaseTest {
     val tempDir: TemporaryFolder = TemporaryFolder()
 
     fun randomTempFile(extension: String = ".json", create: Boolean = false): File {
-        val tempFile = File(tempDir.root, "testfile_" + UUID.randomUUID().toString() + extension)
+        val tempFile = File(tempDir.root, "test_file_" + UUID.randomUUID().toString() + extension)
         assertFalse(tempFile.exists())
         if (create) {
             assertTrue(tempFile.createNewFile())
@@ -23,7 +23,7 @@ abstract class AbstractBaseTest {
 
     @Suppress("unused")
     fun randomTempDir(create: Boolean = false): File {
-        val tempDir = File(tempDir.root, "testfile_" + UUID.randomUUID().toString())
+        val tempDir = File(tempDir.root, "test_file_" + UUID.randomUUID().toString())
         assertFalse(tempDir.exists())
         if (create) {
             assertTrue(tempDir.mkdir())
