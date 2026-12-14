@@ -25,7 +25,7 @@ configurations.all {
         // Because CVE-2024-7254
         "com.google.protobuf:protobuf-kotlin:3.25.5",
         // Because CVE-2024-7254
-        "com.google.protobuf:protobuf-java:3.25.5",
+        "com.google.protobuf:protobuf-java:4.37.0",
         // Because Netty has multiple CVE's
         "io.netty:netty-buffer:$nettyVersion",
         "io.netty:netty-codec-http2:$nettyVersion",
