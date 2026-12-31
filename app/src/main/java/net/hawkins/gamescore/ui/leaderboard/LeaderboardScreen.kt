@@ -256,7 +256,21 @@ private val Gold = Color(0xFFFFD700)
 private val Silver = Color(0xFFE0E0E0) // Lightened from 0xFFC0C0C0 for better visibility on dark backgrounds
 private val Bronze = Color(0xFFCD7F32)
 private val Parchment = Color(0xFFF5F5DC) // Parchment for non-podium ranks
-private val LeaderGreen = Color(0xFF4CAF50) // Green for current leader when no winner is declared
+internal val LeaderGreen = Color(0xFF4CAF50) // Green for current leader when no winner is declared
+
+internal fun leaderboardTextColor(
+    rank: String,
+    hasWinner: Boolean,
+    isNegative: Boolean,
+    rankColor: Color,
+    hasSparkleBrush: Boolean = false
+): Color = when {
+    isNegative -> Color.Red
+    hasSparkleBrush -> Color.Unspecified
+    hasWinner -> rankColor
+    rank == "1" -> LeaderGreen
+    else -> Color.Unspecified
+}
 
 @Composable
 private fun getSparkleBrush(rank: String): Brush? {
@@ -358,7 +372,7 @@ fun LeaderboardColumn(
         }
         Row {
             Column {
-                data.forEachIndexed { index, rank ->
+                data.forEach { rank ->
                     val rankColor = getRankColor(rank[0])
                     val score = rank[2].toIntOrNull() ?: 0
                     val isNegative = displayNegativeScoreInRed && score < 0
@@ -370,12 +384,12 @@ fun LeaderboardColumn(
                         Text(
                             text = rank[0],
                             style = MaterialTheme.typography.headlineMedium,
-                            color = when {
-                                isNegative -> Color.Red
-                                hasWinner -> rankColor
-                                index == 0 -> LeaderGreen
-                                else -> Color.Unspecified
-                            },
+                            color = leaderboardTextColor(
+                                rank = rank[0],
+                                hasWinner = hasWinner,
+                                isNegative = isNegative,
+                                rankColor = rankColor
+                            ),
                             modifier = Modifier
                                 .padding(8.dp)
                         )
@@ -385,7 +399,7 @@ fun LeaderboardColumn(
             Column(
                 horizontalAlignment = Alignment.Start
             ) {
-                data.forEachIndexed { index, rank ->
+                data.forEach { rank ->
                     val sparkleBrush = if (hasWinner) getSparkleBrush(rank[0]) else null
                     val rankColor = getRankColor(rank[0])
                     val score = rank[2].toIntOrNull() ?: 0
@@ -401,15 +415,13 @@ fun LeaderboardColumn(
                             } else {
                                 MaterialTheme.typography.headlineMedium
                             },
-                            color = if (isNegative) {
-                                Color.Red
-                            } else if (sparkleBrush == null) {
-                                when {
-                                    hasWinner -> rankColor
-                                    index == 0 -> LeaderGreen
-                                    else -> Color.Unspecified
-                                }
-                            } else Color.Unspecified,
+                            color = leaderboardTextColor(
+                                rank = rank[0],
+                                hasWinner = hasWinner,
+                                isNegative = isNegative,
+                                rankColor = rankColor,
+                                hasSparkleBrush = sparkleBrush != null
+                            ),
                             modifier = Modifier
                                 .padding(8.dp)
                         )
@@ -417,7 +429,7 @@ fun LeaderboardColumn(
                 }
             }
             Column {
-                data.forEachIndexed { index, rank ->
+                data.forEach { rank ->
                     val rankColor = getRankColor(rank[0])
                     val score = rank[2].toIntOrNull() ?: 0
                     val isNegative = displayNegativeScoreInRed && score < 0
@@ -428,12 +440,12 @@ fun LeaderboardColumn(
                         Text(
                             text = rank[2],
                             style = MaterialTheme.typography.headlineMedium,
-                            color = when {
-                                isNegative -> Color.Red
-                                hasWinner -> rankColor
-                                index == 0 -> LeaderGreen
-                                else -> Color.Unspecified
-                            },
+                            color = leaderboardTextColor(
+                                rank = rank[0],
+                                hasWinner = hasWinner,
+                                isNegative = isNegative,
+                                rankColor = rankColor
+                            ),
                             modifier = Modifier
                                 .padding(8.dp)
                         )
