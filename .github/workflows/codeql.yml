@@ -44,9 +44,21 @@ jobs:
       if: matrix.language == 'java-kotlin'
       run: chmod +x ./gradlew
 
-    - name: Autobuild
+    - name: Build Android for CodeQL
       if: matrix.language == 'java-kotlin'
-      uses: github/codeql-action/autobuild@v4
+      run: |
+        chmod +x ./gradlew
+        ./gradlew :app:compileDebugSources \
+          --no-daemon \
+          --no-build-cache \
+          -Pkotlin.incremental=false \
+          -Pksp.incremental=false \
+          -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
+          -x lint \
+          -x lintDebug \
+          -x test \
+          -x kspDebugUnitTestKotlin \
+          -x kspDebugAndroidTestKotlin
 
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@v4
